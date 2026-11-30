@@ -10,10 +10,9 @@ Installation
 
 The package can be installed using pip. The dependencies required for the package are:
 
-- numpy<3 (including NumPy 1 and NumPy 2)
+- numpy
 - tqdm
-- matplotlib<3.7.0 on Python 3.7 and 3.8
-- matplotlib>=3.9 on Python 3.9 and later
+- matplotlib
 - ml_wrappers
 
 You can install the package and its dependencies using the following command:
