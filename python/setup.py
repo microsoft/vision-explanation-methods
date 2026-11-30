@@ -37,11 +37,10 @@ CLASSIFIERS = [
 ]
 
 DEPENDENCIES = [
-    'numpy<3',
+    'numpy',
     'tqdm',
-    'matplotlib<3.7.0; python_version < "3.9"',
-    'matplotlib>=3.9; python_version >= "3.9"',
-    'ml_wrappers>=0.6.0,<0.7'
+    'matplotlib',
+    'ml_wrappers'
 ]
 
 with open(README_FILE, 'r', encoding='utf-8') as f:

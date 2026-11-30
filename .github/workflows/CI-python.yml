@@ -14,6 +14,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - pythonVersion: '3.10'
+            numpyVersion: '1.23.5'
+            matplotlibSpec: 'matplotlib==3.6.3'
+            captumSpec: 'captum==0.5.0'
+            mlWrappersSpec: 'ml_wrappers==0.5.6'
+            torchSpec: 'torch==2.8.0'
+            torchvisionSpec: 'torchvision==0.23.0'
           - numpyVersion: '1.23.5'
             matplotlibSpec: 'matplotlib==3.9.0'
             captumSpec: 'captum==0.5.0'
@@ -30,23 +37,31 @@ jobs:
     - uses: actions/checkout@v4
     - uses: actions/setup-python@v5
       with:
-        python-version: '3.11'
+        python-version: ${{ matrix.pythonVersion || '3.11' }}
 
     - name: Install package with NumPy ${{ matrix.numpyVersion }}
       run: |
         python -m pip install --upgrade pip
-        pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-        pip install "numpy==${{ matrix.numpyVersion }}" "${{ matrix.matplotlibSpec }}" "${{ matrix.captumSpec || 'captum' }}" -e ./python pytest requests
+        pip install "${{ matrix.torchSpec || 'torch' }}" "${{ matrix.torchvisionSpec || 'torchvision' }}" --index-url https://download.pytorch.org/whl/cpu
+        pip install "numpy==${{ matrix.numpyVersion }}" "${{ matrix.matplotlibSpec }}" "${{ matrix.captumSpec || 'captum' }}" "${{ matrix.mlWrappersSpec || 'ml_wrappers' }}" -e ./python pytest requests
 
     - name: Verify dependency consistency
       run: |
         python -c "import numpy; assert numpy.__version__ == '${{ matrix.numpyVersion }}'"
         pip check
 
-    - name: Run NumPy compatibility test
+    - name: Verify AutoML SDK dependency resolution
+      if: ${{ matrix.mlWrappersSpec }}
+      run: python -m pip install --dry-run "azureml-automl-dnn-vision==1.62.0.post1" ./python
+
+    - name: Run compatibility tests
       run: |
         python -m compileall -q python/vision_explanation_methods
-        pytest numpy_compatibility_tests -v
+        if [[ -n "${{ matrix.mlWrappersSpec }}" ]]; then
+          pytest tests numpy_compatibility_tests -v
+        else
+          pytest numpy_compatibility_tests -v
+        fi
 
   ci-python:
     strategy:
